@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>47都道府県＆旧国名 クイズ</title>
+  <style>
+    :root {
+      --primary-color: #2b6cb0;
+      --primary-light: #ebf8ff;
+      --accent-color: #e53e3e;
+      --success-color: #38a169;
+      --text-color: #2d3748;
+      --bg-color: #edf2f7;
+      --card-bg: #ffffff;
+      --border-color: #cbd5e0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    header h1 {
+      color: var(--primary-color);
+      font-size: 1.8rem;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      max-width: 250px;
+      padding: 12px 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: 2px solid var(--border-color);
+      background-color: var(--card-bg);
+      color: #4a5568;
+      cursor:pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary-color);
+      color: #fff;
+      border-color: var(--primary-color);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .mode-selector {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+      background-color: var(--primary-light);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #bee3f8;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .mode-btn {
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      border: 1px solid var(--primary-color);
+      background-color: #fff;
+      color: var(--primary-color);
+      cursor: pointer;
+      border-radius: 20px;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background-color: var(--primary-color);
+      color: #fff;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        grid-template-columns: 40% 60%;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .map-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-title {
+      font-size: 0.9rem;
+      color: #4a5568;
+      margin-bottom: 10px;
+      font-weight: bold;
+      background: #edf2f7;
+      padding: 4px 12px;
+      border-radius: 12px;
+    }
+
+    .svg-map {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+    }
+
+    .pref-grid {
+      fill: #e2e8f0;
+      stroke: #fff;
+      stroke-width: 1.5;
+      transition: fill .2s;
+    }
+
+    .pref-grid.highlight-target {
+      fill: var(--accent-color)!important;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: .6; }
+      100% { opacity: 1; }
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--bg-color);
+      padding-bottom: 8px;
+      margin-bottom: 15px;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .progress-text { color: var(--primary-color); }
+    .score-text { color: var(--success-color); }
+
+    .question-box {
+      min-height: 70px;
+      margin-bottom: 20px;
+    }
+
+    .question-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .hint-box {
+      background-color: #fffaf0;
+      border: 1px solid #feebc8;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .hint-item { margin-bottom: 6px; }
+    .hint-item:last-child { margin-bottom: 0; }
+    
+    .hint-tag {
+      display: inline-block;
+      background-color: #dd6b20;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-right: 8px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 500px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: bold;
+      background-color: var(--card-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .option-btn:active {
+      transform: scale(0.98);
+    }
+
+    .option-btn.correct {
+      background-color: #c6f6d5!important;
+      border-color: var(--success-color)!important;
+      color: #22543d;
+      box-shadow: 0 0 8px rgba(56,161,105,0.4);
+    }
+
+    .option-btn.incorrect {
+      background-color: #fed7d7!important;
+      border-color: var(--accent-color)!important;
+      color: #742a2a;
+    }
+
+    .feedback-box {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback-box.correct-style {
+      background-color: #e6fffa;
+      border: 1px solid #b2f5ea;
+      color: #234e52;
+    }
+
+    .feedback-box.incorrect-style {
+      background-color: #fff5f5;
+      border: 1px solid #fed7d7;
+      color: #742a2a;
+    }
+
+    .feedback-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .fig-desc-area {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0,0,0,0.15);
+      font-size: 0.9rem;
+      color: #4a5568;
+    }
+
+    .next-btn {
+      width: 100%;
+      padding: 16px;
+      background-color: var(--primary-color);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(43,108,176,0.3);
+    }
+
+    .result-screen {
+      text-align: center;
+      padding: 30px 10px;
+      display: none;
+    }
+
+    .result-score {
+      font-size: 3rem;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin: 20px 0;
+    }
+
+    .restart-btn {
+      padding: 12px 30px;
+      background-color: var(--success-color);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(56,161,105,0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>47都道府県＆旧国名 クイズ</h1>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-v1" onclick="switchVersion('v1')">Ver.1 現代地理</button>
+    <button class="tab-btn" id="tab-v2" onclick="switchVersion('v2')">Ver.2 歴史・旧国名</button>
+  </div>
+
+  <div class="mode-selector" id="sub-mode-container"></div>
+
+  <div class="container">
+    <div class="card map-section">
+      <div class="map-title">日本地図モニター</div>
+      <svg class="svg-map" viewBox="0 0 500 420">
+        <rect id="map-北海道" class="pref-grid" x="380" y="20" width="80" height="50" rx="4"/>
+        <rect id="map-青森県" class="pref-grid" x="380" y="90" width="40" height="30" rx="2"/>
+        <rect id="map-秋田県" class="pref-grid" x="380" y="125" width="20" height="40" rx="2"/>
+        <rect id="map-岩手県" class="pref-grid" x="405" y="125" width="20" height="40" rx="2"/>
+        <rect id="map-山形県" class="pref-grid" x="380" y="170" width="20" height="40" rx="2"/>
+        <rect id="map-宮城県" class="pref-grid" x="405" y="170" width="20" height="40" rx="2"/>
+        <rect id="map-福島県" class="pref-grid" x="380" y="215" width="45" height="30" rx="2"/>
+        <rect id="map-群馬県" class="pref-grid" x="380" y="250" width="20" height="20" rx="2"/>
+        <rect id="map-栃木県" class="pref-grid" x="405" y="250" width="20" height="20" rx="2"/>
+        <rect id="map-埼玉県" class="pref-grid" x="380" y="275" width="20" height="20" rx="2"/>
+        <rect id="map-茨城県" class="pref-grid" x="405" y="275" width="20" height="35" rx="2"/>
+        <rect id="map-東京都" class="pref-grid" x="380" y="300" width="20" height="20" rx="2"/>
+        <rect id="map-千葉県" class="pref-grid" x="405" y="315" width="20" height="35" rx="2"/>
+        <rect id="map-神奈川県" class="pref-grid" x="380" y="325" width="20" height="20" rx="2"/>
+        <rect id="map-新潟県" class="pref-grid" x="345" y="200" width="30" height="45" rx="2"/>
+        <rect id="map-富山県" class="pref-grid" x="320" y="230" width="20" height="25" rx="2"/>
+        <rect id="map-石川県" class="pref-grid" x="295" y="220" width="20" height="25" rx="2"/>
+        <rect id="map-福井県" class="pref-grid" x="285" y="250" width="25" height="25" rx="2"/>
+        <rect id="map-長野県" class="pref-grid" x="345" y="250" width="30" height="35" rx="2"/>
+        <rect id="map-山梨県" class="pref-grid" x="345" y="290" width="30" height="20" rx="2"/>
+        <rect id="map-岐阜県" class="pref-grid" x="315" y="260" width="25" height="35" rx="2"/>
+        <rect id="max-静岡県" class="pref-grid" x="345" y="315" width="30" height="25" rx="2"/>
+        <rect id="map-愛知県" class="pref-grid" x="315" y="300" width="25" height="30" rx="2"/>
+        <rect id="map-滋賀県" class="pref-grid" x="285" y="280" width="25" height="20" rx="2"/>
+        <rect id="map-三重県" class="pref-grid" x="285" y="305" width="25" height="35" rx="2"/>
+        <rect id="map-京都府" class="pref-grid" x="255" y="270" width="25" height="30" rx="2"/>
+        <rect id="map-兵庫県" class="pref-grid" x="225" y="270" width="25" height="35" rx="2"/>
+        <rect id="map-大阪府" class="pref-grid" x="255" y="305" width="25" height="20" rx="2"/>
+        <rect id="map-奈良県" class="pref-grid" x="255" y="330" width="25" height="25" rx="2"/>
+        <rect id="map-和歌山県" class="pref-grid" x="245" y="360" width="30" height="20" rx="2"/>
+        <rect id="map-鳥取県" class="pref-grid" x="195" y="270" width="25" height="20" rx="2"/>
+        <rect id="map-島根県" class="pref-grid" x="165" y="270" width="25" height="20" rx="2"/>
+        <rect id="map-岡山県" class="pref-grid" x="195" y="295" width="25" height="20" rx="2"/>
+        <rect id="map-広島県" class="pref-grid" x="165" y="295" width="25" height="20" rx="2"/>
+        <rect id="map-山口県" class="pref-grid" x="135" y="285" width="25" height="30" rx="2"/>
+        <rect id="map-香川県" class="pref-grid" x="195" y="335" width="25" height="20" rx="2"/>
+        <rect id="map-徳島県" class="pref-grid" x="195" y="360" width="25" height="20" rx="2"/>
+        <rect id="map-愛媛県" class="pref-grid" x="165" y="335" width="25" height="20" rx="2"/>
+        <rect id="map-高知県" class="pref-grid" x="165" y="360" width="25" height="20" rx="2"/>
+        <rect id="map-福岡県" class="pref-grid" x="90" y="310" width="25" height="20" rx="2"/>
+        <rect id="map-佐賀県" class="pref-grid" x="60" y="315" width="25" height="15" rx="2"/>
+        <rect id="map-長崎県" class="pref-grid" x="30" y="315" width="25" height="25" rx="2"/>
+        <rect id="map-大分県" class="pref-grid" x="90" y="335" width="25" height="20" rx="2"/>
+        <rect id="map-熊本県" class="pref-grid" x="60" y="335" width="25" height="30" rx="2"/>
+        <rect id="map-宮崎県" class="pref-grid" x="90" y="360" width="25" height="35" rx="2"/>
+        <rect id="map-鹿児島県" class="pref-grid" x="60" y="370" width="25" height="35" rx="2"/>
+        <rect id="map-沖縄県" class="pref-grid" x="380" y="380" width="50" height="15" rx="2"/>
+      </svg>
+    </div>
+
+    <div class="card quiz-section" id="quiz-card">
+      <div id="game-playground">
+        <div class="quiz-header">
+          <span class="progress-text" id="q-progress">第 1 問 / 10問</span>
+          <span class="score-text" id="q-score">正解数: 0</span>
+        </div>
+
+        <div class="question-box">
+          <div class="question-title" id="q-text">問題文がここに表示されます。</div>
+          <div class="hint-box" id="q-hint-area" style="display: none;">
+            <div class="hint-item"><span class="hint-tag">特産品</span><span id="hint-goods"></span></div>
+            <div class="hint-item"><span class="hint-tag">地元の偉人</span><span id="hint-figures"></span></div>
+          </div>
+        </div>
+
+        <div class="options-grid" id="options-container"></div>
+
+        <div class="feedback-box" id="feedback-area">
+          <div class="feedback-title" id="feedback-title">正解！</div>
+          <div id="feedback-detail">解説文</div>
+          <div class="fig-desc-area" id="fig-desc-box"></div>
+        </div>
+
+        <button class="next-btn" id="next-button" onclick="nextQuestion()">次の問題へ</button>
+      </div>
+
+      <div class="result-screen" id="result-screen">
+        <h2>🎉 結果発表 🎉</h2>
+        <p>あなたのスコアは...</p>
+        <div class="result-score" id="final-score">0 / 10</div>
+        <p id="result-comment">よくがんばりました！</p>
+        <br>
+        <button class="restart-btn" onclick="startQuiz()">もう一度挑戦する</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const masterData = [
+      { name: "北海道", region: "北海道", capital: "札幌市", goods1: "夕張メロン", goods2: "三石昆布", fig1: "クラーク", fig2: "シャクシャイン", fig1desc: "「少年よ大志を抱け」で有名な札幌農学校の初代教頭。", fig2desc: "松前藩の不当な交易に立ち上がり戦ったアイヌ民族の首長。", oldName: "蝦夷地（えぞち）" },
+      { name: "青森県", region: "東北地方", capital: "青森市", goods1: "リンゴ", goods2: "大間マグロ", fig1: "太宰治", fig2: "棟方志功", fig1desc: "『走れメロス』『人間失格』などで知られる無頼派の小説家。", fig2desc: "世界の文豪をも魅了した、独自の宗教観を描く情熱の版画家。", oldName: "陸奥（むつ）" },
+      { name: "岩手県", region: "東北地方", capital: "盛岡市", goods1: "前沢牛", goods2: "南部鉄器", fig1: "宮沢賢治", fig2: "原敬", fig1desc: "『銀河鉄道の夜』を著した、詩人であり農業指導者。", fig2desc: "「平民宰相」と呼ばれ、本格的な政党内閣を組織した首相。", oldName: "陸奥（むつ）" },
+      { name: "宮城県", region: "東北地方", capital: "仙台市", goods1: "牛タン", goods2: "笹かまぼこ", fig1: "伊達政宗", fig2: "支倉常長", fig1desc: "仙台藩の初代藩主で「独眼竜」の異名を持つ戦国武将。", fig2desc: "政宗の命でヨーロッパへ渡りローマ教皇に謁見した遣欧使節。", oldName: "陸奥（むつ）" },
+      { name: "秋田県", region: "東北地方", capital: "秋田市", goods1: "きりたんぽ", goods2: "稲庭うどん", fig1: "佐竹義宣", fig2: "菅江真澄", fig1desc: "関ヶ原後に出羽へ転封され、久保田藩の基礎を築いた名将。", fig2desc: "江戸時代に日本国内を旅し、精緻な旅日記を残した国学者。", oldName: "出羽（でわ・羽後）" },
+      { name: "山形県", region: "東北地方", capital: "山形市", goods1: "サクランボ", goods2: "米沢牛", fig1: "上杉鷹山", fig2: "最上義光", fig1desc: "「為せば成る」の言葉で有名。米沢藩の財政を再建した名君。", fig2desc: "出羽山形藩の初代藩主で、最上家を大名に押し上げた戦国武将。", oldName: "出羽（でわ・羽前）" },
+      { name: "福島県", region: "東北地方", capital: "福島市", goods1: "喜多方ラーメン", goods2: "会津漆器", fig1: "野口英世", fig2: "松平容保", fig1desc: "黄熱病の研究に捧げ、旧千円札の肖像にもなった細菌学者。", fig2desc: "幕末の会津藩主。京都守護職として新選組などを統括した。", oldName: "陸奥（むつ）" },
+      { name: "茨城県", region: "関東地方", capital: "水戸市", goods1: "納豆", goods2: "干し芋", fig1: "徳川光圀", fig2: "横山大観", fig1desc: "水戸藩の第2代藩主。「水戸黄門」のモデルとして有名。", fig2desc: "近代日本画の巨匠。『生々流転』など革新的な画風を確立。", oldName: "常陸（ひたち）" },
+      { name: "栃木県", region: "関東地方", capital: "宇都宮市", goods1: "宇都宮餃子", goods2: "とちおとめ（苺）", fig1: "田中正造", fig2: "足利尊氏", oldName: "下野（しもつけ）", fig1desc: "足尾銅山鉱毒事件の解決に生涯を捧げた日本初の環境運動家。", fig2desc: "室町幕府の初代征夷大将軍。後醍醐天皇と結び鎌倉幕府を滅ぼす。" },
+      { name: "群馬県", region: "関東地方", capital: "前橋市", goods1: "下仁田ネギ", goods2: "下仁田こんにゃく", fig1: "新島襄", fig2: "萩原朔太郎", fig1desc: "同志社大学の創設者。幕末に密出国して米国で学んだ教育家。", fig2desc: "日本近代詩の父。『月に吠える』など口語自由詩を確立した。", oldName: "上野（こうずけ）" },
+      { name: "埼玉県", region: "関東地方", capital: "さいたま市", goods1: "深谷ねぎ", goods2: "草加せんべい", fig1: "渋沢栄一", fig2: "荻野吟子", fig1desc: "「日本資本主義の父」と呼ばれ、新一万円札の肖像となる。", fig2desc: "近代日本における公認女性医師の第1号として道を切り拓く。", oldName: "武蔵（むさし）" },
+      { name: "千葉県", region: "関東地方", capital: "千葉市", goods1: "落花生", goods2: "銚子いわし", fig1: "伊能忠敬", fig2: "菱川師宣", fig1desc: "50歳を過ぎてから日本全国を測量し、初の正確な地図を作製。", fig2desc: "江戸時代の浮世絵師。『見返り美人図』で知られる始祖。", oldName: "下総・上総・安房" },
+      { name: "東京都", region: "関東地方", capital: "新宿区", goods1: "江戸前寿司", goods2: "くさや", fig1: "葛飾北斎", fig2: "徳川家光", fig1desc: "『富嶽三十六景』で世界的に有名な江戸時代の天才浮世絵師。", fig2desc: "江戸幕府の第3代将軍。参勤交代を制度化し鎖国を完成させた。", oldName: "武蔵（むさし）" },
+      { name: "神奈川県", region: "関東地方", capital: "横浜市", goods1: "崎陽軒シウマイ", goods2: "湘南しらす", fig1: "二宮尊徳", fig2: "北条時宗", fig1desc: "薪を背負い本を読む姿で有名. 独自の報徳思想で農村を復興。", fig2desc: "鎌倉幕府の第8代執権。2度にわたる元寇（蒙古襲来）を退けた。", oldName: "相模（さがみ）・武蔵" },
+      { name: "新潟県", region: "中部地方", capital: "新潟市", goods1: "魚沼産コシヒカリ", goods2: "燕三条カトラリー", fig1: "上杉謙信", fig2: "田中角栄", fig1desc: "「越後の虎」と称され、武田信玄と川中島で戦った義の武将。", fig2desc: "「今太閤」と呼ばれ、日本列島改造論や日中国交正常化を推進。", oldName: "越後（えちご）・佐渡" },
+      { name: "富山県", region: "中部地方", capital: "富山市", goods1: "富山湾白えび", goods2: "ほたるいか", fig1: "藤子不二雄", fig2: "高峰譲吉", fig1desc: "『ドラえもん』など数々の名作を世に送り出した漫画家コンビ。", fig2desc: "アドレナリンを発見した世界的な化学者で、タカヂアスターも開発。", oldName: "越中（えっちゅう）" },
+      { name: "石川県", region: "中部地方", capital: "金沢市", goods1: "加賀友禅", goods2: "輪島塗", fig1: "前田利家", fig2: "泉鏡花", fig1desc: "加賀藩の祖。豊臣秀吉を支えた「五大老」の一人で槍の名手。", fig2desc: "『高野盛』などを著した、幻想的で耽美な近代文学の小説家。", oldName: "加賀（かが）・能登" },
+      { name: "福井県", region: "中部地方", capital: "福井市", goods1: "越前ガニ", goods2: "越前そば", fig1: "由利公正", fig2: "橋本左内", fig1desc: "五箇条の御誓文の起草に関わり、明治新政府の財政を支えた。", fig2desc: "幕末の福井藩士。聡明な秀才だったが安政の大獄で処刑された。", oldName: "越前（えぜん）・若狭" },
+      { name: "山梨県", region: "中部地方", capital: "甲府市", goods1: "甲州ぶどう", goods2: "ほうとう", fig1: "武田信玄", fig2: "樋口一葉", fig1desc: "「甲斐の虎」と恐れられた戦国大名。風林火山の軍旗で有名。", fig2desc: "明治の小説家。『たけくらべ』を残し、五千円札の肖像に。", oldName: "甲斐（かい）" },
+      { name: "長野県", region: "中部地方", capital: "長野市", goods1: "信州そば", goods2: "野沢菜漬け", fig1: "真田信繁(幸村)", fig2: "小林一茶", fig1desc: "大坂の陣での勇猛さから「日本一の兵」と称えられた名将。", fig2desc: "江戸時代後期の俳人。親しみやすい「おらが春」などが有名。", oldName: "信濃（しなの）" },
+      { name: "岐阜県", region: "中部地方", capital: "岐阜市", goods1: "飛騨牛", goods2: "美濃焼", fig1: "織田信長", fig2: "明智光秀", fig1desc: "天下統一を目指した戦国三英傑の一人。楽市楽座や兵農分離を推進。", fig2desc: "織田信長に仕えるも、本能寺の変を起こした「三日天下」の武将。", oldName: "美濃（みの）・飛騨" },
+      { name: "静岡県", region: "中部地方", capital: "静岡市", goods1: "静岡茶", goods2: "うなぎパイ", fig1: "徳川家康", fig2: "徳川家達", fig1desc: "江戸幕府を開いた初代将軍。晩年は駿府城で大御所として過ごす。", fig2desc: "徳川宗家第16代当主。貴族院議長を務めワシントン会議に出席。", oldName: "駿河・遠江・伊豆" },
+      { name: "愛知県", region: "中部地方", capital: "名古屋市", goods1: "ひつまぶし", goods2: "八丁味噌", fig1: "豊臣秀吉", fig2: "織田信長", fig1desc: "農民から天下人に登り詰めた武将。太閤検地や刀狩令を実施。", fig2desc: "尾張から台頭し、室町幕府を滅ぼして天下統一の礎を築いた。", oldName: "尾張（おわり）・三河" },
+      { name: "三重県", region: "近畿地方", capital: "津市", goods1: "松阪牛", goods2: "伊勢エビ", fig1: "松尾芭蕉", fig2: "本居宣長", fig1desc: "『おくのほそ道』で知られる、俳諧を芸術に高めた「俳聖」。", fig2desc: "江戸時代の国学者。35年をかけて『古事記伝』を執筆した。", oldName: "伊勢・志摩・伊賀・紀伊" },
+      { name: "滋賀県", region: "近畿地方", capital: "大津市", goods1: "近江牛", goods2: "信楽焼", fig1: "最澄", fig2: "石田三成", fig1desc: "平安時代初期の僧。比叡山延暦寺を開き天台宗を広めた。", fig2desc: "豊臣秀吉に忠義を尽くし、関ヶ原の戦いで西軍を率いた智将。", oldName: "近江（おうみ）" },
+      { name: "京都府", region: "近畿地方", capital: "京都市", goods1: "宇治茶", goods2: "京野菜", fig1: "紫式部", fig2: "足利義満", fig1desc: "平安時代の女性作家。世界最古の長編小説『源氏物語』を執筆。", fig2desc: "室町幕府第3代将軍。南北朝を合一し金閣（鹿苑寺）を建立。", oldName: "山城・丹波・丹後" },
+      { name: "大阪府", region: "近畿地方", capital: "大阪市", goods1: "たこ焼き", goods2: "串カツ", fig1: "千利休", fig2: "井原西鶴", fig1desc: "織田信長や豊臣秀吉に仕え、「わび茶」の境地を完成させた茶聖。", fig2desc: "江戸時代の浮世草子・人形浄瑠璃の作者。『好色一代男』など。", oldName: "摂津・河内・和泉" },
+      { name: "兵庫県", region: "近畿地方", capital: "神戸市", goods1: "神戸ビーフ", goods2: "淡路島たまねぎ", fig1: "柳田国男", fig2: "大西瀧治郎", fig1desc: "『遠野物語』を著し、日本の「民俗学」を創始した学者。", fig2desc: "大日本帝国海軍の中将。太平洋戦争末期に神風特攻隊を創設。", oldName: "摂津・播磨・但馬・丹波・淡路" },
+      { name: "奈良県", region: "近畿地方", capital: "奈良市", goods1: "三輪そうめん", goods2: "奈良漬", fig1: "厩戸皇子(聖徳太子)", fig2: "中臣鎌足", fig1desc: "推古天皇の摂政。冠位十二階や十七条の憲法を制定した。", fig2desc: "中大兄皇子と共に大化の改新を断行し、藤原氏の祖となった。", oldName: "大和（やまと）" },
+      { name: "和歌山県", region: "近畿地方", capital: "和歌山市", goods1: "紀州南高梅", goods2: "有田みかん", fig1: "徳川吉宗", fig2: "華岡青洲", fig1desc: "徳川第8代将軍。「米将軍」と呼ばれ享保の改革を推進した。", fig2desc: "江戸時代の医師。世界で初めて全身麻酔を用いた乳がん手術に成功。", oldName: "紀伊（きい）" },
+      { name: "鳥取県", region: "中国地方", capital: "鳥取市", goods1: "二十世紀梨", goods2: "松葉ガニ", fig1: "水木しげる", fig2: "猪口力平", fig1desc: "『ゲゲゲの鬼太郎』など妖怪漫画の第一人者である漫画家。", fig2desc: "大日本帝国海軍の大佐。神風特別攻撃隊の命名に関わった。", oldName: "因幡（いなば）・伯耆" },
+      { name: "島根県", region: "中国地方", capital: "松江市", goods1: "出雲そば", goods2: "宍道湖しじみ", fig1: "梅謙次郎", fig2: "小泉八雲", fig1desc: "日本の近代法学の父。民法の起草者であり法政大学の初代総理。", fig2desc: "ギリシャ出身の小泉八雲。日本の怪談を『耳なし芳一』等で紹介。", oldName: "出雲・石見・隠岐" },
+      { name: "岡山県", region: "中国地方", capital: "岡山市", goods1: "清水白桃", goods2: "吉備団子", fig1: "犬養毅", fig2: "雪舟", fig1desc: "「話せば分かる」の首相。五・一五事件で倒れた憲政の神様。", fig2desc: "室町時代に中国（明）へ渡り、日本水墨画の画風を確立した画僧。", oldName: "備前・備中・美作" },
+      { name: "広島県", region: "中国地方", capital: "広島市", goods1: "広島風お好み焼き", goods2: "広島かき", fig1: "毛利元就", fig2: "頼山陽", fig1desc: "「三本の矢」の教えで有名な、中国地方を統一した知将。", fig2desc: "江戸後期の儒学者。ベストセラー『日本外史』で尊王攘夷に影響。", oldName: "安芸（あき）・備後" },
+      { name: "山口県", region: "中国地方", capital: "山口市", goods1: "下関ふぐ", goods2: "瓦そば", fig1: "高杉晋作", fig2: "吉田松陰", fig1desc: "奇兵隊を創設し幕末の長州藩を倒幕へと導いた風雲児。", fig2desc: "松下村塾を主宰し、明治維新の指導者となる志士を多く育てた。", oldName: "長門（ながと）・周防" },
+      { name: "徳島県", region: "四国地方", capital: "徳島市", goods1: "阿波尾鶏", goods2: "すだち", fig1: "蜂須賀家政", fig2: "三好長慶", fig1desc: "阿波踊りを奨励したとも伝わる、徳島藩の初代藩主。", fig2desc: "織田信長に先駆け、畿内を中心に一大勢力を築いた戦国天下人。", oldName: "阿波（あわ）" },
+      { name: "香川県", region: "四国地方", capital: "高松市", goods1: "讃岐うどん", goods2: "小豆島オリーブ", fig1: "空海（弘法大師）", fig2: "平賀源内", fig1desc: "平安初期の僧。真言宗を開き、高野山や四国八十八ヶ所を開基。", fig2desc: "江戸時代のエレキテル（発電機）の復元や本草学で有名な天才。", oldName: "讃岐（さぬき）" },
+      { name: "愛媛県", region: "四国地方", capital: "松山市", goods1: "愛媛みかん", goods2: "今治タオル", fig1: "正岡子規", fig2: "秋山真之", fig1desc: "近代の俳句・短歌を革新した文人。「柿くへば…」が有名。", fig2desc: "日露戦争の日本海海戦で連合艦隊の作戦を立案した名参謀。", oldName: "伊予（いよ）" },
+      { name: "高知県", region: "四国地方", capital: "高知市", goods1: "カツオのたたき", goods2: "土佐文旦", fig1: "坂本龍馬", fig2: "板垣退助", fig1desc: "薩長同盟の仲介や大政奉還に奔走した、幕末最大の風雲児。", fig2desc: "自由民権運動の指導者。「板垣死すとも自由は死せず」で有名。", oldName: "土佐（とさ）" },
+      { name: "福岡県", region: "九州地方", capital: "福岡市", goods1: "博多明太子", goods2: "とんこつラーメン", fig1: "㙒口遼太", fig2: "黒田官兵衛", fig1desc: "社会科教育と郷土史、吹奏楽を愛する男。", fig2desc: "豊臣秀吉の軍師として天下統一を支えた、戦国屈指の天才参謀。", oldName: "筑前・筑後・豊前" },
+      { name: "佐賀県", region: "九州地方", capital: "佐賀市", goods1: "佐賀牛", goods2: "伊万里・有田焼", fig1: "大隈重信", fig2: "鍋島直正", fig1desc: "早稲田大学の創設者。内閣総理大臣を2度務め、政党政治に貢献。", fig2desc: "幕末の佐賀藩主。アームストロング砲を自社製造し藩を近代化した。", oldName: "肥前（ひぜん）" },
+      { name: "長崎県", region: "九州地方", capital: "長崎市", goods1: "長崎カステラ", goods2: "ちゃんぽん", fig1: "宗助国", fig2: "シーボルト", fig1desc: "鎌倉時代の対馬の地頭。元寇（文永の役）の際、少数で激戦を展開。", fig2desc: "鳴滝塾を開いて蘭学を教え、日本の植物や歴史を世界に紹介した。", oldName: "肥前・対馬・壱岐" },
+      { name: "熊本県", region: "九州地方", capital: "熊本市", goods1: "馬刺し", goods2: "からし蓮根", fig1: "加藤清正", fig2: "細川護熙", fig1desc: "「賤ヶ岳の七本槍」の一人で熊本城を築城した武断派の名将。", fig2desc: "細川家子孫。1993年に非自民連立内閣を発足させ首相を務めた。", oldName: "肥後（ひご）" },
+      { name: "大分県", region: "九州地方", capital: "大分市", goods1: "関サバ・関アジ", goods2: "カボス", fig1: "福沢諭吉", fig2: "大友宗麟", fig1desc: "『学問のすすめ』を著し、慶應義塾を創設した旧一万円札の顔。", fig2desc: "キリシタン大名として海外交易を行い、豊後を大勢力に育てた。", oldName: "豊後（ぶんご）・豊前" },
+      { name: "宮崎県", region: "九州地方", capital: "宮崎市", goods1: "宮崎牛", goods2: "マンゴー", fig1: "伊東マンショ", fig2: "若山牧水", fig1desc: "天正遣欧少年使節の首席正使としてローマ教皇に謁見した少年。", fig2desc: "日本全国を旅しながら、自然と酒を愛する数多くの短歌を詠んだ詩人。", oldName: "日向（ひゅうが）" },
+      { name: "鹿児島県", region: "九州地方", capital: "鹿児島市", goods1: "黒豚", goods2: "さつま揚げ", fig1: "西郷隆盛", fig2: "大久保利通", fig1desc: "維新の三傑。戊辰戦争を指揮し、後に西南戦争を戦った最後の武士。", fig2desc: "維新の三傑。初代内務卿として明治政府の富国強兵を主導した。", oldName: "薩摩（さつま）・大隅" },
+      { name: "沖縄県", region: "九州地方", capital: "沖縄市", goods1: "ゴーヤ", goods2: "サーターアンダギー", fig1: "尚巴志", fig2: "伊波普猷", fig1desc: "三山に分裂していた沖縄本島を統一し、琉球王国を建国した名君。", fig2desc: "「沖縄学の父」と称され、言語や民俗から沖縄の歴史を解き明かした。", oldName: "琉球王国" }
+    ];
+
+    const subModes = {
+      v1: [
+        { id: "v1-region", name: "① 地方" },
+        { id: "v1-capital", name: "② 県庁所在地" },
+        { id: "v1-hint", name: "③ ヒント推測" },
+        { id: "v1-map", name: "④ 地図当て" }
+      ],
+      v2: [
+        { id: "v2-old2new", name: "⑤ 旧国名⇒県" },
+        { id: "v2-new2old", name: "⑥ 県⇒旧国名" },
+        { id: "v2-mapold", name: "⑦ 地図⇒旧国名" }
+      ]
+    };
+
+    let currentVersion = "v1";
+    let currentSubMode = "v1-region";
+    let quizQuestions = [];
+    let currentQuestionIdx = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    window.onload = function() {
+      switchVersion("v1");
+    };
+
+    function switchVersion(v) {
+      currentVersion = v;
+      document.getElementById("tab-v1").classList.toggle("active", v === "v1");
+      document.getElementById("tab-v2").classList.toggle("active", v === "v2");
+      
+      const container = document.getElementById("sub-mode-container");
+      container.innerHTML = "";
+      
+      subModes[v].forEach((mode, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "mode-btn" + (idx === 0 ? " active" : "");
+        btn.id = mode.id;
+        btn.innerText = mode.name;
+        btn.onclick = () => selectSubMode(mode.id);
+        container.appendChild(btn);
+      });
+      
+      selectSubMode(subModes[v][0].id);
+    }
+
+    function selectSubMode(id) {
+      currentSubMode = id;
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.id === id);
+      });
+      startQuiz();
+    }
+
+    function startQuiz() {
+      currentQuestionIdx = 0;
+      score = 0;
+      isAnswered = false;
+      
+      const shuffled = [...masterData].sort(() => 0.5 - Math.random());
+      quizQuestions = shuffled.slice(0, 10);
+      
+      document.getElementById("game-playground").style.display = "block";
+      document.getElementById("result-screen").style.display = "none";
+      
+      showQuestion();
+    }
+
+    function showQuestion() {
+      isAnswered = false;
+      clearHighlights();
+      document.getElementById("feedback-area").style.display = "none";
+      document.getElementById("next-button").style.display = "none";
+      
+      const q = quizQuestions[currentQuestionIdx];
+      document.getElementById("q-progress").innerText = `第 ${currentQuestionIdx + 1} 問 / 10問`;
+      document.getElementById("q-score").innerText = `正解数: ${score}`;
+      
+      const qText = document.getElementById("q-text");
+      const hintArea = document.getElementById("q-hint-area");
+      hintArea.style.display = "none";
+      
+      const mapEl = document.getElementById(`map-${q.name}`);
+      
+      switch(currentSubMode) {
+        case "v1-region":
+          qText.innerText = `「${q.name}」は、何地方に属しているでしょう？`;
+          if(mapEl) mapEl.classList.add("highlight-target");
+          break;
+        case "v1-capital":
+          qText.innerText = `「${q.name}」の県庁所在地はどこでしょう？`;
+          if(mapEl) mapEl.classList.add("highlight-target");
+          break;
+        case "v1-hint":
+          qText.innerText = "次の特産品と偉人が有名な都道府県はどこでしょう？";
+          document.getElementById("hint-goods").innerText = `${q.goods1} ・ ${q.goods2}`;
+          document.getElementById("hint-figures").innerText = `${q.fig1} ・ ${q.fig2}`;
+          hintArea.style.display = "block";
+          break;
+        case "v1-map":
+          qText.innerText = "地図上で【赤く光っている】都道府県の名前は何でしょう？";
+          if(mapEl) mapEl.classList.add("highlight-target");
+          break;
+        case "v2-old2new":
+          qText.innerText = `旧国名が「${q.oldName}」だった、現代の都道府県はどこでしょう？`;
+          break;
+        case "v2-new2old":
+          qText.innerText = `「${q.name}」の主な旧国名は何でしょう？`;
+          if(mapEl) mapEl.classList.add("highlight-target");
+          break;
+        case "v2-mapold":
+          qText.innerText = "地図上で【赤く光っている】都道府県の「旧国名」は何でしょう？";
+          if(mapEl) mapEl.classList.add("highlight-target");
+          break;
+      }
+      
+      makeOptions(q);
+    }
+
+    function makeOptions(q) {
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+      
+      let correctAns = "";
+      let dummyPool = [];
+      
+      switch(currentSubMode) {
+        case "v1-region":
+          correctAns = q.region;
+          dummyPool = ["北海道","東北地方","関東地方","中部地方","近畿地方","中国地方","四国地方","九州地方"].filter(r => r !== correctAns);
+          break;
+        case "v1-capital":
+          correctAns = q.capital;
+          dummyPool = [...new Set(masterData.map(d => d.capital))].filter(c => c !== correctAns);
+          break;
+        case "v1-hint":
+        case "v1-map":
+        case "v2-old2new":
+          correctAns = q.name;
+          dummyPool = masterData.map(d => d.name).filter(n => n !== correctAns);
+          break;
+        case "v2-new2old":
+        case "v2-mapold":
+          correctAns = q.oldName;
+          dummyPool = masterData.map(d => d.oldName).filter(o => o !== correctAns);
+          break;
+      }
+      
+      const dummies = dummyPool.sort(() => 0.5 - Math.random()).slice(0, 3);
+      const finalOptions = [...dummies, correctAns].sort(() => 0.5 - Math.random());
+      
+      finalOptions.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(btn, opt, correctAns, q);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedBtn, chosen, correct, qObj) {
+      if(isAnswered) return;
+      isAnswered = true;
+      
+      document.querySelectorAll(".option-btn").forEach(btn => {
+        btn.disabled = true;
+        if(btn.innerText === correct) {
+          btn.classList.add("correct");
+        }
+      });
+      
+      const fArea = document.getElementById("feedback-area");
+      const fTitle = document.getElementById("feedback-title");
+      const fDetail = document.getElementById("feedback-detail");
+      const figBox = document.getElementById("fig-desc-box");
+      
+      if(chosen === correct) {
+        score++;
+        fTitle.innerText = "⭕ 正解！";
+        fArea.className = "feedback-box correct-style";
+      } else {
+        selectedBtn.classList.add("incorrect");
+        fTitle.innerText = "❌ 不正解...";
+        fArea.className = "feedback-box incorrect-style";
+      }
+      
+      fDetail.innerHTML = `<strong>【${qObj.name}の情報】</strong><br>・県庁所在地：${qObj.capital} ｜ 地方：${qObj.region}<br>・江戸の旧国名：${qObj.oldName}<br>・特産品：${qObj.goods1}、${qObj.goods2}`;
+      figBox.innerHTML = `<strong>【偉人のミニ解説】</strong><br>👤<strong>${qObj.fig1}</strong>：${qObj.fig1desc}<br>👤<strong>${qObj.fig2}</strong>：${qObj.fig2desc}`;
+      
+      fArea.style.display = "block";
+      document.getElementById("next-button").style.display = "block";
+      document.getElementById("q-score").innerText = `正解数: ${score}`;
+      
+      const mapEl = document.getElementById(`map-${qObj.name}`);
+      if(mapEl) mapEl.classList.add("highlight-target");
+    }
+
+    function nextQuestion() {
+      currentQuestionIdx++;
+      if(currentQuestionIdx < 10) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll(".pref-grid").forEach(el => {
+        el.classList.remove("highlight-target");
+      });
+    }
+
+    function showResult() {
+      document.getElementById("game-playground").style.display = "none";
+      const resultScreen = document.getElementById("result-screen");
+      resultScreen.style.display = "block";
+      
+      document.getElementById("final-score").innerText = `${score} / 10問`;
+      
+      const comment = document.getElementById("result-comment");
+      if(score === 10) {
+        comment.innerText = "素晴らしい！全問正解です！この地域の完璧なマスターですね！";
+      } else if(score >= 7) {
+        comment.innerText = "合格点です！ハイレベルな偉人や旧国名の知識もしっかり身についています！";
+      } else {
+        comment.innerText = "何度も繰り返し挑戦して、特産品や旧国名の位置関係をマスターしていきましょう！";
+      }
+      clearHighlights();
+    }
+  </script>
+</body>
+</html>
